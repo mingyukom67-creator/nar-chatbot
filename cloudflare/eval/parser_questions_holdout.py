@@ -1,0 +1,23 @@
+"""파서 확인용 질문(개선 작업 때 보지 않은 새 말투 20개). 형식은 parser_questions.py 와 같다."""
+Q = [
+    ('퇴근길에 백석동 근처에서 피자 한 판 픽업하려는데 추천', 'search', None, '백석동', '피자', [], [], [], '종합', False, False, None),
+    ('올리브 들어간 거 극혐… 청당동 피자', 'search', None, '청당동', '피자', [], ['olive'], [], '종합', False, False, None),
+    ('페퍼로니 진짜 많이 올려주는 집 아산 온천동', 'search', None, '온천동', '피자', ['pepperoni'], [], [], '종합', False, False, None),
+    ('가격 착한 피자 신부동', 'search', None, '신부동', '피자', [], [], [], '가격', False, False, None),
+    ('고구마 무스 피자 맛집 탕정', 'search', None, '탕정면', '피자', [], [], ['고구마'], '맛', False, False, None),
+    ('배달 전문 피자 중 별점 좋은 데 성정동', 'search', None, '성정동', '피자', [], [], [], '종합', True, False, None),
+    ('직원분들 친절한 피자가게 배방', 'search', None, '배방읍', '피자', [], [], [], '서비스', False, False, None),
+    ('버섯이랑 양파 빼고 햄 많이', 'search', None, None, '피자', ['ham'], ['mushroom', 'onion'], [], '종합', False, False, None),
+    ('쉬림프 피자 제일 맛있는 곳 천안 동남구', 'search', '천안시 동남구', None, '피자', [], [], ['쉬림프'], '맛', False, False, None),
+    ('리뷰 수 많은 순으로 피자집 쌍용동', 'search', None, '쌍용동', '피자', [], [], [], '리뷰수', False, False, None),
+    ('피자헛 평가 어때요', 'store', None, None, None, [], [], [], '종합', False, False, '피자헛'),
+    ('이벤트로 쓴 리뷰 말고 찐후기 많은 피자 불당동', 'search', None, '불당동', '피자', [], [], [], '종합', False, True, None),
+    ('불고기 피자 땡긴다 두정동', 'search', None, '두정동', '피자', [], [], ['불고기'], '종합', False, False, None),
+    ('감사합니다 덕분에 잘 먹었어요', 'other', None, None, None, [], [], [], '종합', False, False, None),
+    ('위생 깔끔한 피자집 모종동', 'search', None, '모종동', '피자', [], [], [], '분위기', False, False, None),
+    ('옥수수 빼 주세요 천안 피자', 'search', '천안시', None, '피자', [], ['corn'], [], '종합', False, False, None),
+    ('또 주문하고 싶은 피자 백석동', 'search', None, '백석동', '피자', [], [], [], '재방문', False, False, None),
+    ('대전 피자 추천', 'search', 'OOS', None, '피자', [], [], [], '종합', False, False, None),
+    ('베이컨 감자 피자 아산', 'search', '아산시', None, '피자', [], [], ['베이컨', '포테이토'], '종합', False, False, None),
+    ('매장 있는 피자집만 보여줘 탕정', 'search', None, '탕정면', '피자', [], [], [], '종합', False, False, None),
+]

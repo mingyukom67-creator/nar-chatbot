@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나르챗봇 개발자 화면</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --fg:#1f2328; --muted:#6b7280; --line:#e5e7eb; --accent:#2563eb; --good:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; color:var(--fg); background:var(--bg); }
+  header { background:#111827; color:#fff; }
+  header .inner { max-width:1200px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; gap:12px; }
+  header h1 { font-size:17px; margin:0; flex:1; }
+  header a { color:#c7d2fe; text-decoration:none; font-size:13px; }
+  nav { background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+  nav .inner { max-width:1200px; margin:0 auto; padding:0 16px; display:flex; gap:4px; overflow-x:auto; }
+  nav button { border:0; background:none; padding:12px 14px; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; font-family:inherit; }
+  nav button.on { color:var(--fg); border-bottom-color:var(--accent); }
+  main { max-width:1200px; margin:0 auto; padding:16px; }
+  section { display:none; } section.on { display:block; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; margin-bottom:14px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .kpi .v { font-size:24px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .kpi .l { font-size:12px; color:var(--muted); }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:14px; }
+  .panel h2 { font-size:15px; margin:0 0 10px; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:14px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; background:#fafafa; position:sticky; top:0; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .wrap { max-height:540px; overflow:auto; border:1px solid var(--line); border-radius:10px; }
+  .pill { display:inline-block; border-radius:6px; padding:1px 7px; font-size:11px; background:#f3f4f6; }
+  .pill.llm { background:#dbeafe; color:#1d4ed8; } .pill.tpl { background:#fef3c7; color:var(--warn); } .pill.rules { background:#f3f4f6; } .pill.bad { background:#fee2e2; color:var(--bad); }
+  .bars div { display:grid; grid-template-columns:110px 1fr 46px; gap:8px; align-items:center; font-size:12px; margin:4px 0; }
+  .bars span.b { height:10px; border-radius:5px; background:var(--accent); display:block; }
+  textarea { width:100%; min-height:150px; font-family:Consolas,monospace; font-size:13px; border:1px solid var(--line); border-radius:10px; padding:10px; }
+  pre { white-space:pre-wrap; background:#0f172a; color:#e2e8f0; border-radius:10px; padding:12px; font-size:12px; max-height:420px; overflow:auto; }
+  button.act { border:0; background:var(--accent); color:#fff; border-radius:8px; padding:8px 14px; font-weight:700; cursor:pointer; font-family:inherit; }
+  select { padding:5px 8px; border:1px solid var(--line); border-radius:6px; font-family:inherit; }
+  .muted { color:var(--muted); font-size:12px; }
+  .q { max-width:360px; overflow-wrap:anywhere; }
+  .cnt:not(:empty) { display:inline-block; min-width:18px; padding:0 5px; border-radius:9px; background:#dc2626; color:#fff; font-size:11px; font-weight:700; text-align:center; }
+  tr.held td { background:#fff7ed; } .flag { display:inline-block; padding:1px 7px; border-radius:6px; background:#fee2e2; color:#991b1b; font-size:11px; font-weight:700; }
+  .flag.ok { background:#dcfce7; color:#166534; } .mini { padding:4px 9px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; font-size:12px; margin:1px; }
+  .mini.go { border-color:#16a34a; color:#166534; } .mini.no { border-color:#dc2626; color:#991b1b; }
+</style>
+</head>
+<body>
+<header><div class="inner"><h1>🛠 나르챗봇 개발자 화면</h1><span class="muted" id="who" style="color:#9ca3af"></span><a href="/">← 챗봇으로</a></div></header>
+<nav><div class="inner">
+  <button class="on" data-s="ov">개요</button><button data-s="qs">질문 기록</button><button data-s="data">데이터 현황</button>
+  <button data-s="users">회원 관리</button><button data-s="fb" data-k="opinion" class="cfonly" style="display:none">의견 확인 <span class="cnt" id="cntOp"></span></button><button data-s="fb" data-k="bug" class="cfonly" style="display:none">오류 확인 <span class="cnt" id="cntBug"></span></button><button data-s="rv" class="cfonly norv" style="display:none">리뷰 검열 <span class="cnt" id="cntRv"></span></button><button data-s="test">검색 시험</button>
+</div></nav>
+<main>
+  <section id="ov" class="on">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="panel"><h2>답변 경로</h2><div class="bars" id="paths"></div>
+        <p class="muted">llm = 모델이 답변, +template = 근거 검사 실패·결과 없음으로 정형 답변, rules = 모델 없이 규칙 해석, form = 조건 입력란</p></div>
+      <div class="panel"><h2>날짜별 질문 수·평균 응답 시간</h2><div class="wrap" style="max-height:260px"><table id="daily"></table></div></div>
+    </div>
+    <div class="panel"><h2>자주 묻는 질문 상위 10</h2><table id="top"></table></div>
+  </section>
+  <section id="qs"><div class="panel"><h2>최근 질문 100건</h2><p class="muted">조건은 모델이 뽑은 검색 조건입니다. 근거 검사 문제가 있으면 빨간 표시가 붙습니다.</p>
+    <div class="wrap"><table id="qtable"></table></div></div></section>
+  <section id="data">
+    <div class="kpis" id="dkpis"></div>
+    <div class="grid2"><div class="panel"><h2>지역별 가게 수</h2><div class="bars" id="bySgg"></div></div>
+      <div class="panel"><h2>분류별 가게 수</h2><div class="bars" id="byCat"></div></div></div>
+    <div class="panel"><h2>실행 설정</h2><table id="cfg"></table></div>
+  </section>
+  <section id="users"><div class="panel"><h2>회원</h2><p class="muted">개발자(dev)는 이 화면을 볼 수 있습니다. 개발자는 최소 한 명 남아 있어야 합니다. 비밀번호는 암호화되어 저장되어 여기서도 볼 수 없습니다.</p>
+    <div class="wrap"><table id="utable"></table></div></div></section>
+  <section id="fb"><div class="panel"><h2 id="fbH">의견 확인</h2><p class="muted">상태를 바꾸거나 메모를 적으면 바로 저장돼요. '새로 옴'이 탭 옆 빨간 숫자로 보여요. 오류 제보는 가게 이름과 그때 보던 질문·카드가 함께 나와요.</p>
+    <p><select id="fbFilter"><option value="">전체</option><option value="new">새로 옴</option><option value="checking">확인 중</option><option value="done">처리 완료</option></select>
+      <input type="hidden" id="fbKindF" value="opinion"></p>
+    <div class="wrap"><table id="fbtable"></table></div></div></section>
+  <section id="rv"><div class="panel"><h2>리뷰 검열</h2><p class="muted">욕설·비속어, 링크, 전화번호, 같은 글자 도배가 든 리뷰는 자동으로 숨겨진 채 저장되고 맨 위(주황색)에 모여요. 회원 3명 이상이 신고한 리뷰도 자동으로 숨겨져요.
+      '승인'하면 화면에 보이고 이후 신고로 다시 숨겨지지 않아요. '숨김'은 남겨 두되 안 보이게, '삭제'는 완전히 지워요.</p>
+    <p><select id="rvFilter"><option value="queue">검열 대기</option><option value="reported">신고된 리뷰</option><option value="hidden">숨긴 리뷰</option><option value="">전체</option></select></p>
+    <div class="wrap"><table id="rvtable"></table></div></div></section>
+  <section id="test"><div class="panel"><h2>검색 시험 (모델을 거치지 않고 조건을 바로 검색)</h2>
+    <textarea id="cond">{"region": "불당동", "category": "피자", "toppings_want": ["pepperoni"], "toppings_avoid": ["olive"], "sort": "종합"}</textarea>
+    <p><button class="act" id="run">검색 실행</button> <span class="muted">키: region, category, keyword, toppings_want, toppings_avoid, pizza_style, sort, exclude_event</span></p>
+    <h2>모델에 넘어가는 검색 결과 글</h2><pre id="toolText">-</pre>
+    <h2>결과</h2><div class="wrap"><table id="res"></table></div></div></section>
+</main>
+<script>
+(function () {
+  "use strict";
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function api(u, o) { o = o || {}; o.headers = { "Content-Type": "application/json" }; o.credentials = "same-origin"; return fetch(u, o).then(function (r) { return r.json(); }); }
+  function bars(el, rows, k, v) {
+    var mx = Math.max.apply(null, rows.map(function (r) { return r[v]; }).concat([1]));
+    document.getElementById(el).innerHTML = rows.map(function (r) { return "<div><span>" + esc(r[k] || "-") + "</span><span class='b' style='width:" + (100 * r[v] / mx) + "%'></span><span>" + Number(r[v]).toLocaleString() + "</span></div>"; }).join("");
+  }
+  function kpis(el, list) { document.getElementById(el).innerHTML = list.map(function (x) { return "<div class='kpi'><div class='l'>" + x[0] + "</div><div class='v'>" + x[1] + "</div>" + (x[2] ? "<div class='l'>" + x[2] + "</div>" : "") + "</div>"; }).join(""); }
+  function pathPill(p) { p = p || "-"; return "<span class='pill " + (p.indexOf("template") >= 0 ? "tpl" : p.indexOf("llm") === 0 ? "llm" : "rules") + "'>" + esc(p) + "</span>"; }
+  document.querySelector("nav").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-s]"); if (!b) return;
+    Array.prototype.forEach.call(document.querySelectorAll("nav button"), function (x) { x.classList.toggle("on", x === b); });
+    Array.prototype.forEach.call(document.querySelectorAll("section"), function (s) { s.classList.toggle("on", s.id === b.getAttribute("data-s")); });
+    if (b.getAttribute("data-s") === "qs") loadQ(); if (b.getAttribute("data-s") === "users") loadU();
+    if (b.getAttribute("data-s") === "fb") { var k = b.getAttribute("data-k"); document.getElementById("fbKindF").value = k; document.getElementById("fbH").textContent = k === "bug" ? "오류 확인" : "의견 확인"; loadFb(); }
+    if (b.getAttribute("data-s") === "rv") loadRv();
+  });
+  function loadOv() {
+    api("/api/dev/overview").then(function (r) {
+      if (r.error) { location.href = "/?login=dev"; return; }
+      var s = r.stats, d = r.data, m = r.model;
+      var llm = Object.keys(s.paths).filter(function (k) { return k === "llm"; }).reduce(function (a, k) { return a + s.paths[k]; }, 0);
+      kpis("kpis", [["전체 질문", Number(s.queries).toLocaleString()], ["오늘 질문", s.today], ["평균 응답", (s.avg_seconds || 0) + "초"],
+        ["모델 답변 비율", s.queries ? Math.round(100 * llm / s.queries) + "%" : "-"], ["결과 없음", s.no_result], ["근거 검사 실패", s.guard_fail],
+        ["회원", s.users], ["찜", s.bookmarks]].concat(s.feedback_new != null ? [["새 의견", s.opinion_new], ["새 오류 제보", s.bug_new]] : []));
+      if (s.feedback_new != null) { document.getElementById("cntOp").textContent = s.opinion_new || ""; document.getElementById("cntBug").textContent = s.bug_new || ""; document.getElementById("cntRv").textContent = s.review_queue || ""; }
+      if (s.feedback_new != null) Array.prototype.forEach.call(document.querySelectorAll(".cfonly"), function (x) { if (!x.classList.contains("norv") || s.user_reviews || s.review_queue) x.style.display = ""; });
+      bars("paths", Object.keys(s.paths).map(function (k) { return { k: k, v: s.paths[k] }; }).sort(function (a, b) { return b.v - a.v; }), "k", "v");
+      document.getElementById("daily").innerHTML = "<tr><th>날짜</th><th>질문</th><th>평균 초</th></tr>" + s.daily.map(function (x) { return "<tr><td>" + x.day + "</td><td class='num'>" + x.n + "</td><td class='num'>" + x.sec + "</td></tr>"; }).join("");
+      document.getElementById("top").innerHTML = "<tr><th>질문</th><th>횟수</th></tr>" + (s.top_questions.length ? s.top_questions.map(function (x) { return "<tr><td>" + esc(x.question) + "</td><td class='num'>" + x.n + "</td></tr>"; }).join("") : "<tr><td colspan=2 class='muted'>아직 기록이 없어요</td></tr>");
+      kpis("dkpis", [["가게", Number(d.stores).toLocaleString()], ["피자집", d.pizza], ["사진 근거 가게", d.with_photo], ["리뷰 합계", Number(d.reviews).toLocaleString()]]);
+      bars("bySgg", d.by_sigungu, "sigungu", "n"); bars("byCat", d.by_category, "category", "n");
+      document.getElementById("cfg").innerHTML = [["DB", d.db], ["범위", d.scope], ["DB 만든 시각", d.built_at], ["대화 모델", m.llm ? m.name : "꺼짐(규칙 답변)"], ["로그인 필수", m.require_login ? "예" : "아니오 (config.json 의 require_login)"], ["지도 데이터", m.map_data]]
+        .map(function (x) { return "<tr><th style='width:160px'>" + x[0] + "</th><td>" + esc(x[1]) + "</td></tr>"; }).join("");
+    });
+    api("/api/auth/me").then(function (r) { if (r.user) document.getElementById("who").textContent = r.user.username + " · 개발자"; });
+  }
+  function loadQ() {
+    api("/api/dev/queries").then(function (r) {
+      document.getElementById("qtable").innerHTML = "<tr><th>시각</th><th>회원</th><th>질문</th><th>조건</th><th>경로</th><th>초</th><th>결과</th></tr>" + r.items.map(function (q) {
+        var c = {}; try { c = JSON.parse(q.cond) || {}; } catch (e) {}
+        var cs = ["region", "category", "keyword", "sort"].filter(function (k) { return c[k]; }).map(function (k) { return c[k]; })
+          .concat((c.toppings_want || []).map(function (t) { return "+" + t; })).concat((c.toppings_avoid || []).map(function (t) { return "-" + t; })).concat(c.pizza_style || []).join(" · ");
+        var bad = q.problems && q.problems !== "[]" ? " <span class='pill bad' title='" + esc(q.problems) + "'>근거 검사</span>" : "";
+        return "<tr><td style='white-space:nowrap'>" + esc(q.ts.replace("T", " ")) + "</td><td>" + esc(q.username || "손님") + "</td><td class='q'>" + esc(q.question) + "</td><td class='q'>" + esc(cs) +
+          "</td><td>" + pathPill(q.path) + bad + "</td><td class='num'>" + (q.seconds == null ? "-" : q.seconds) + "</td><td class='num'>" + q.n_results + "</td></tr>";
+      }).join("");
+    });
+  }
+  function loadU() {
+    api("/api/dev/users").then(function (r) {
+      document.getElementById("utable").innerHTML = "<tr><th>#</th><th>아이디</th><th>역할</th><th>가입</th><th>마지막 로그인</th><th>질문</th><th>찜</th></tr>" + r.items.map(function (u) {
+        return "<tr><td>" + u.id + "</td><td>" + esc(u.username) + "</td><td><select data-u='" + u.id + "'><option value='user'" + (u.role === "user" ? " selected" : "") + ">일반</option><option value='dev'" + (u.role === "dev" ? " selected" : "") + ">개발자</option></select></td><td>" +
+          esc((u.created_at || "").replace("T", " ")) + "</td><td>" + esc((u.last_login || "-").replace("T", " ")) + "</td><td class='num'>" + u.n_queries + "</td><td class='num'>" + u.n_bookmarks + "</td></tr>";
+      }).join("");
+    });
+  }
+  document.getElementById("utable").addEventListener("change", function (e) {
+    var s = e.target.closest("select[data-u]"); if (!s) return;
+    api("/api/dev/users/" + s.getAttribute("data-u") + "/role", { method: "POST", body: JSON.stringify({ role: s.value }) }).then(function (r) { if (r.error) alert(r.error); loadU(); });
+  });
+  var FB_ST = { "new": "새로 옴", checking: "확인 중", done: "처리 완료" };
+  function loadFb() {
+    api("/api/dev/feedback").then(function (r) {
+      var st = document.getElementById("fbFilter").value, kd = document.getElementById("fbKindF").value;
+      var items = (r.items || []).filter(function (f) { return (!st || f.status === st) && (!kd || f.kind === kd); });
+      document.getElementById("fbtable").innerHTML = "<tr><th>시각</th><th>종류</th><th>회원</th><th>가게</th><th>내용</th><th>상황</th><th>상태</th><th>메모</th></tr>" + (items.length ? items.map(function (f) {
+        var c = {}; try { c = JSON.parse(f.context) || {}; } catch (e) {}
+        var ctx = [c.last_question ? "질문: " + c.last_question : "", (c.cards || []).length ? "카드: " + c.cards.join(", ") : "", c.page ? "화면: " + c.page : ""].filter(Boolean).join("\n");
+        return "<tr><td style='white-space:nowrap'>" + esc((f.ts || "").replace("T", " ").slice(0, 16)) + "</td><td>" + (f.kind === "bug" ? "<span class='pill bad'>오류</span>" : "<span class='pill llm'>의견</span>") +
+          "</td><td>" + esc(f.username || "손님") + "</td><td>" + esc(f.store_name || "-") + "</td><td class='q'>" + esc(f.message) + "</td><td class='q muted' style='white-space:pre-wrap'>" + esc(ctx) +
+          "</td><td><select data-fb='" + f.id + "'>" + Object.keys(FB_ST).map(function (k) { return "<option value='" + k + "'" + (f.status === k ? " selected" : "") + ">" + FB_ST[k] + "</option>"; }).join("") +
+          "</select></td><td><input data-fbm='" + f.id + "' value='" + esc(f.memo || "") + "' placeholder='메모' style='width:140px;padding:5px;border:1px solid var(--line);border-radius:6px'></td></tr>";
+      }).join("") : "<tr><td colspan=8 class='muted'>아직 없어요</td></tr>");
+    });
+  }
+  function saveFb(id) {
+    var sel = document.querySelector("select[data-fb='" + id + "']"), memo = document.querySelector("input[data-fbm='" + id + "']");
+    api("/api/dev/feedback/" + id, { method: "POST", body: JSON.stringify({ status: sel.value, memo: memo.value }) }).then(function (r) { if (r.error) alert(r.error); loadOv(); });
+  }
+  document.getElementById("fbtable").addEventListener("change", function (e) {
+    var t = e.target.closest("[data-fb],[data-fbm]"); if (t) saveFb(t.getAttribute("data-fb") || t.getAttribute("data-fbm"));
+  });
+  document.getElementById("fbFilter").addEventListener("change", loadFb); document.getElementById("fbKindF").addEventListener("change", loadFb);
+  function isQueue(x) { return x.status === "hidden" && x.flag && x.flag !== "ok" && x.flag !== "관리자 숨김"; }
+  function loadRv() {
+    api("/api/dev/reviews").then(function (r) {
+      var f = document.getElementById("rvFilter").value;
+      var items = (r.items || []).filter(function (x) { return !f || (f === "queue" ? isQueue(x) : f === "reported" ? x.reports > 0 : x.status === "hidden"); });
+      document.getElementById("rvtable").innerHTML = "<tr><th>시각</th><th>회원</th><th>가게</th><th>별점</th><th>리뷰</th><th>검열 사유</th><th>신고</th><th>상태</th><th>처리</th></tr>" + (items.length ? items.map(function (x) {
+        var fl = x.flag ? "<span class='flag" + (x.flag === "ok" ? " ok" : "") + "'>" + esc(x.flag === "ok" ? "승인됨" : x.flag) + "</span>" : "-";
+        return "<tr" + (isQueue(x) ? " class='held'" : "") + "><td style='white-space:nowrap'>" + esc((x.ts || "").replace("T", " ").slice(0, 16)) + "</td><td>" + esc(x.username) + "</td><td>" + esc(x.store_name || x.store_key) +
+          "</td><td class='num'>" + "★".repeat(x.rating) + "</td><td class='q'>" + esc(x.body) + (x.menu ? "<div class='muted'>메뉴: " + esc(x.menu) + "</div>" : "") + "</td><td>" + fl +
+          "</td><td class='num' title='" + esc(x.report_reasons || "") + "'>" + (x.reports || 0) + (x.report_reasons ? "<div class='muted' style='max-width:160px'>" + esc(x.report_reasons) + "</div>" : "") +
+          "</td><td>" + (x.status === "visible" ? "보임" : "<b>숨김</b>") + "</td><td style='white-space:nowrap'>" +
+          "<button class='mini go' data-rva='visible' data-id='" + x.id + "'>승인</button><button class='mini' data-rva='hidden' data-id='" + x.id + "'>숨김</button><button class='mini no' data-rva='delete' data-id='" + x.id + "'>삭제</button></td></tr>";
+      }).join("") : "<tr><td colspan=9 class='muted'>" + (f === "queue" ? "검열을 기다리는 리뷰가 없어요 👍" : "없어요") + "</td></tr>");
+    });
+  }
+  document.getElementById("rvFilter").addEventListener("change", loadRv);
+  document.getElementById("rvtable").addEventListener("click", function (e) {
+    var t = e.target.closest("[data-rva]"); if (!t) return;
+    var a = t.getAttribute("data-rva");
+    if (a === "delete" && !confirm("이 리뷰를 완전히 지울까요? 되돌릴 수 없어요.")) return;
+    api("/api/dev/reviews/" + t.getAttribute("data-id"), { method: "POST", body: JSON.stringify(a === "delete" ? { action: "delete" } : { status: a }) }).then(function (r) { if (r.error) alert(r.error); loadRv(); loadOv(); });
+  });
+  document.getElementById("run").addEventListener("click", function () {
+    var c; try { c = JSON.parse(document.getElementById("cond").value); } catch (e) { alert("JSON 형식이 아니에요: " + e.message); return; }
+    api("/api/dev/search-test", { method: "POST", body: JSON.stringify(c) }).then(function (r) {
+      if (r.error) { alert(r.error); return; }
+      document.getElementById("toolText").textContent = "정규화된 조건: " + JSON.stringify(r.cond, null, 0) + "\n\n" + r.tool_text;
+      document.getElementById("res").innerHTML = "<tr><th>#</th><th>가게</th><th>점수</th><th>리뷰</th><th>이벤트%</th><th>사진 근거</th><th>키</th></tr>" + r.results.map(function (x) {
+        return "<tr><td>" + x.rank + "</td><td>" + esc(x.name) + "<div class='muted'>" + esc(x.address) + "</div></td><td class='num'>" + x.score + "</td><td class='num'>" + x.n_reviews + "</td><td class='num'>" + x.event_pct +
+          "</td><td>" + esc(x.photo ? JSON.stringify(x.photo) : "-") + "</td><td class='muted'>" + esc(x.store_key) + "</td></tr>";
+      }).join("");
+    });
+  });
+  loadOv();
+})();
+</script>
+</body>
+</html>

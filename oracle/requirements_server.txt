@@ -1,0 +1,7 @@
+# 서버(모델 없이 --no-llm)에 필요한 것: 검색·로그인·지도는 flask 만 있으면 된다
+flask>=3.0
+# 대화 모델(EXAONE 3.5)을 서버 CPU 로 돌리려면 아래 네 줄의 # 를 지우고 다시 배포하세요(답 하나에 수십 초, 메모리 약 6GB)
+# torch==2.9.0
+# transformers==5.5.4
+# tokenizers==0.22.1
+# huggingface-hub==1.5.0

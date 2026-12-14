@@ -1,0 +1,11 @@
+{
+  "model": "exaone3.5-2.4b",
+  "db": "data/pishulaeng_20261201.sqlite3",
+  "map_data": "web/mapdata_20261201",
+  "scope": "천안·아산",
+  "scope_words": [
+    "천안",
+    "아산"
+  ],
+  "min_text": 10
+}

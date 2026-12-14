@@ -1,0 +1,17 @@
+# 피슐랭 Cloudflare Pages 설정(비밀 값은 여기에 쓰지 않는다. SESSION_SECRET 은 wrangler pages secret 으로 넣음)
+name = "pishulaeng"
+pages_build_output_dir = "./public"
+compatibility_date = "2025-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pishulaeng"
+database_id = "4f3271e1-4f07-4761-b95e-0f1e060e9dcf"
+
+[ai]
+binding = "AI"
+
+[vars]
+USE_AI = "1"                                   # "0" 이면 AI 없이 정형 답변만
+AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"    # Cloudflare Workers AI 모델(무료 사용량: 하루 1만 뉴런). 2026-12 시험: 한국어 답변 2~4초, 근거 검사 4/4 통과
+REQUIRE_LOGIN = "0"                            # "1" 이면 로그인한 사람만 사용

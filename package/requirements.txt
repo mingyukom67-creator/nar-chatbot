@@ -1,0 +1,12 @@
+# torch 는 설치.cmd 가 GPU 유무를 보고 따로 설치합니다(NVIDIA GPU: CUDA 12.6 판, 없으면 CPU 판)
+transformers==5.5.4
+tokenizers==0.22.1
+huggingface-hub==1.5.0
+safetensors>=0.4.5
+flask>=3.0
+pillow>=10.0
+numpy>=1.26,<2.3
+scipy>=1.11
+scikit-image>=0.22
+scikit-learn>=1.4
+opencv-python-headless>=4.9

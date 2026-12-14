@@ -1,0 +1,6 @@
+{
+  "host": "여기에 서버 공인 IP (예: 140.238.10.20)",
+  "user": "ubuntu",
+  "key": "C:\\Users\\mingy\\.ssh\\oracle_lemong.key",
+  "domain": ""
+}

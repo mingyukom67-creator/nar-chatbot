@@ -1,0 +1,33 @@
+# ---- 설치하면 다시 생기는 것 ----
+_pkgs*/
+__pycache__/
+node_modules/
+cloudflare/.wrangler/
+cloudflare/public/
+cloudflare/functions/_lib/data.js
+
+# ---- 비밀 값·개인 기록 (절대 올리지 않음) ----
+.dev.vars
+*.key
+.env*
+data/app.sqlite3
+web/mapdata_*/config.js
+oracle/server.json
+
+# ---- 작업 기록 ----
+*.log
+
+# ---- 데이터: 집계본만 올리고 리뷰 원문·사진 판정 원본은 올리지 않음 ----
+data/*
+!data/pishulaeng_20261201.sqlite3
+!data/cheonan/
+data/cheonan/*
+!data/cheonan/text_attrs.csv
+!data/cheonan/photo_topping.csv
+!data/cheonan/photo_clf_models.npz
+!data/cheonan/photo_clf_report.json
+!data/cheonan/보강_요약_all.csv
+
+# 예전 지도 데이터(지금은 mapdata_20261201 만 씀)
+web/mapdata_cheonan/
+web/mapdata_shared/

@@ -1,0 +1,1191 @@
+{
+ "summary": {
+  "model": "@cf/qwen/qwen3.8-27b",
+  "n": 40,
+  "intent": 100.0,
+  "region": 100.0,
+  "category": 100.0,
+  "toppings": 100.0,
+  "styles": 100.0,
+  "sort": 100.0,
+  "flags": 100.0,
+  "store": 100.0,
+  "exact": 100.0,
+  "median_ms": 2618,
+  "ai_used": 40
+ },
+ "rows": [
+  {
+   "q": "오늘 야근인데 두정동에서 시킬 만한 피자 있어?",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "두정동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 1908
+  },
+  {
+   "q": "버섯은 못 먹는데 페퍼로니 듬뿍 올라간 거 쌍용동에",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "쌍용동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [
+     "pepperoni"
+    ],
+    "toppings_avoid": [
+     "mushroom"
+    ],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 33031
+  },
+  {
+   "q": "새우 올라간 피자 양 많고 싼 데 배방 쪽",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "배방",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [
+     "쉬림프"
+    ],
+    "sort": "가격",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 2599
+  },
+  {
+   "q": "단골 많은 피자집 어디야? 탕정",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "탕정",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "재방문",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 2348
+  },
+  {
+   "q": "배달만 하는 피자집 중에 괜찮은 곳",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": null,
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": true
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 1628
+  },
+  {
+   "q": "프레드피자 리뷰 괜찮아?",
+   "ok": {
+    "intent": true,
+    "store": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "store",
+    "region": null,
+    "category": null,
+    "keyword": null,
+    "store_name": "프레드피자",
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 1913
+  },
+  {
+   "q": "비 오는 날 땡기는 피자 성정동",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "성정동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 2233
+  },
+  {
+   "q": "고마워",
+   "ok": {
+    "intent": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "other",
+    "region": null,
+    "category": null,
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 1776
+  },
+  {
+   "q": "불당동 올리브 빼고 페퍼로니 많은 피자",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "불당동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [
+     "pepperoni"
+    ],
+    "toppings_avoid": [
+     "olive"
+    ],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 2921
+  },
+  {
+   "q": "고구마 들어간 피자 천안에서 제일 맛있는 데",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "천안",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [
+     "고구마"
+    ],
+    "sort": "맛",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 1612
+  },
+  {
+   "q": "애들 생일이라 포테이토 피자 시키려는데 신부동 근처",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "신부동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [
+     "포테이토"
+    ],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 10552
+  },
+  {
+   "q": "양파 싫어. 아산에서 피자 추천 좀",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "아산",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [
+     "onion"
+    ],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 2922
+  },
+  {
+   "q": "리뷰 이벤트 없는 진짜 맛집 피자 백석동",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "백석동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "맛",
+    "exclude_event": true,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 2153
+  },
+  {
+   "q": "친절한 피자집 청당동",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "청당동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "서비스",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 9961
+  },
+  {
+   "q": "햄이랑 옥수수 많이 들어간 피자 서북구",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "서북구",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [
+     "ham",
+     "corn"
+    ],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 3003
+  },
+  {
+   "q": "동남구 리뷰 많은 피자",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "동남구",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "리뷰수",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 9839
+  },
+  {
+   "q": "불고기 피자 잘하는 곳 있어? 온천동",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "온천동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [
+     "불고기"
+    ],
+    "sort": "맛",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 55485
+  },
+  {
+   "q": "파인애플 올라간 피자 먹고 싶은데",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": null,
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [
+     "하와이안"
+    ],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 6282
+  },
+  {
+   "q": "베이컨 피자 두정동 가성비",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "두정동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [
+     "베이컨"
+    ],
+    "sort": "가격",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 23323
+  },
+  {
+   "q": "매장 없는 배달 전문 피자 불당동",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "불당동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": true
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 33520
+  },
+  {
+   "q": "피망 빼고 버섯 많이",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": null,
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [
+     "mushroom"
+    ],
+    "toppings_avoid": [
+     "pepper"
+    ],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 2145
+  },
+  {
+   "q": "강남 피자 맛집",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "강남",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "맛",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 1633
+  },
+  {
+   "q": "도미노피자 어때",
+   "ok": {
+    "intent": true,
+    "store": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "store",
+    "region": null,
+    "category": null,
+    "keyword": null,
+    "store_name": "도미노피자",
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 5496
+  },
+  {
+   "q": "피자스쿨 점수 알려줘",
+   "ok": {
+    "intent": true,
+    "store": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "store",
+    "region": null,
+    "category": null,
+    "keyword": null,
+    "store_name": "피자스쿨",
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 1856
+  },
+  {
+   "q": "혼자 먹을 작은 피자 신방동 저렴한 데",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "신방동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "가격",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 4278
+  },
+  {
+   "q": "깔끔하게 포장해 주는 피자집 쌍용동",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "쌍용동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "분위기",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 33654
+  },
+  {
+   "q": "살라미 들어간 피자 있나 탕정에",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "탕정",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [
+     "pepperoni"
+    ],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 3156
+  },
+  {
+   "q": "올리브랑 양파 둘 다 빼 줘 배방",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "배방",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [
+     "olive",
+     "onion"
+    ],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 52668
+  },
+  {
+   "q": "광고 리뷰 많은 데는 빼고 성정동 피자",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "성정동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": true,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 2397
+  },
+  {
+   "q": "안녕 피슐랭",
+   "ok": {
+    "intent": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "other",
+    "region": null,
+    "category": null,
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 1537
+  },
+  {
+   "q": "모종동 쪽 피자 추천해 줄래",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "모종동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 2240
+  },
+  {
+   "q": "페페로니 피자 맛있는 집",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": null,
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [
+     "pepperoni"
+    ],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "맛",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 3790
+  },
+  {
+   "q": "양송이 들어간 피자 천안",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "천안",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [
+     "mushroom"
+    ],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 2584
+  },
+  {
+   "q": "감자 피자 아산 양 많은 곳",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "아산",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [
+     "포테이토"
+    ],
+    "sort": "가격",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 2711
+  },
+  {
+   "q": "새우랑 불고기 반반 되는 피자집 불당",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "불당",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [
+     "쉬림프",
+     "불고기"
+    ],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 8475
+  },
+  {
+   "q": "또 시켜 먹고 싶은 피자 순위 아산",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "아산",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "재방문",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 2287
+  },
+  {
+   "q": "배달전문점 말고 매장 있는 피자집 두정동",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "두정동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 1746
+  },
+  {
+   "q": "피자 말고 치킨 두정동",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "두정동",
+    "category": "치킨",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 1796
+  },
+  {
+   "q": "오늘 날씨 어때",
+   "ok": {
+    "intent": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "other",
+    "region": null,
+    "category": null,
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "종합",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 1719
+  },
+  {
+   "q": "옥수수 콘 많은 피자 쌍용동 가성비",
+   "ok": {
+    "intent": true,
+    "region": true,
+    "category": true,
+    "toppings": true,
+    "styles": true,
+    "sort": true,
+    "flags": true,
+    "exact": true
+   },
+   "cond": {
+    "intent": "search",
+    "region": "쌍용동",
+    "category": "피자",
+    "keyword": null,
+    "store_name": null,
+    "toppings_want": [
+     "corn"
+    ],
+    "toppings_avoid": [],
+    "pizza_style": [],
+    "sort": "가격",
+    "exclude_event": false,
+    "delivery_only": false
+   },
+   "how": "ai",
+   "err": null,
+   "ms": 2618
+  }
+ ]
+}
