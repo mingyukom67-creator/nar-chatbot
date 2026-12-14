@@ -1,0 +1,5 @@
+# 이 파일을 .dev.vars 로 복사하고 값을 채우세요(.dev.vars 는 저장소에 올리지 않음).
+# 로그인 쿠키 서명 키: 32바이트 이상 임의 문자열. 예) python -c "import secrets;print(secrets.token_hex(32))"
+SESSION_SECRET=
+# 1 이면 개발용 /api/parse-test 를 켭니다
+DEBUG_PARSE=0

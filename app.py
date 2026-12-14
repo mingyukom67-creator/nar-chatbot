@@ -215,6 +215,11 @@ def map_page():
 def map_data(name):
     if name not in ('stores.js', 'config.js'):
         abort(404)
+    if name == 'config.js' and not (MAP_DATA / 'config.js').exists():
+        # 저장소에는 지도 키가 든 config.js 를 올리지 않음 → 환경변수 값(없으면 빈 값)으로 대신. 키가 없으면 지도 그림 없이 목록만 보인다.
+        js = (f'window.KAKAO_JS_KEY="{os.environ.get("KAKAO_JS_KEY", "")}";\n'
+              f'window.NAVER_CLIENT_ID="{os.environ.get("NAVER_CLIENT_ID", "")}";\nwindow.NAVER_KEY_PARAM="ncpKeyId";\nwindow.CHATBOT_URL="";\n')
+        return app.response_class(js, mimetype='application/javascript')
     return send_from_directory(MAP_DATA, name)
 
 

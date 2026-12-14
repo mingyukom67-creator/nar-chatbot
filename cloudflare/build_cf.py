@@ -83,9 +83,29 @@ chat = chat.replace(old, """    url = "/map/";     // Cloudflare 판: 지도 탭
     if (frame.contentDocument && frame.contentDocument.readyState === "complete" && frame.contentDocument.getElementById("q")) doFocus(); else frame.onload = doFocus;""")
 (PUB / 'index.html').write_text(chat, encoding='utf-8')
 shutil.copy2(ROOT / 'web' / 'dev.html', PUB / 'dev.html')
+# 지도 파일: 지도 작업 폴더(카카오맵_연동/deploy_cf)가 있으면 거기서 가져오고 저장소용 사본(map_snapshot)도 새로 고친다.
+# 저장소만 받은 PC에는 그 폴더가 없으므로 map_snapshot 을 쓴다. 지도 키가 든 config.js 는 사본에 넣지 않는다.
+SNAP = HERE / 'map_snapshot'
+if MAPCF.exists():
+    SNAP.mkdir(exist_ok=True)
+    for f in ('index.html', 'stores.js', '404.html'):
+        if (MAPCF / f).exists():
+            shutil.copy2(MAPCF / f, SNAP / f)
+    if (MAPCF / 'lib').exists():
+        shutil.copytree(MAPCF / 'lib', SNAP / 'lib', dirs_exist_ok=True)
+    MAPSRC = MAPCF
+else:
+    MAPSRC = SNAP
+    print('지도 작업 폴더가 없어 저장소의 지도 사본(map_snapshot)을 씁니다.')
 for f in ('index.html', 'stores.js', 'config.js', '404.html'):
-    if (MAPCF / f).exists():
-        shutil.copy2(MAPCF / f, PUB / 'map' / f)
+    if (MAPSRC / f).exists():
+        shutil.copy2(MAPSRC / f, PUB / 'map' / f)
+if not (PUB / 'map' / 'config.js').exists():
+    import os
+    nid = os.environ.get('NAVER_CLIENT_ID', '')
+    (PUB / 'map' / 'config.js').write_text(f'window.NAVER_CLIENT_ID="{nid}";\nwindow.NAVER_KEY_PARAM="ncpKeyId";\nwindow.CHATBOT_URL="";\n', encoding='utf-8')
+    if not nid:
+        print('[알림] 네이버 지도 Client ID 가 없어 지도 그림은 안 뜹니다. 환경변수 NAVER_CLIENT_ID 를 넣고 다시 빌드하세요(가게 목록·필터는 동작).')
 # 챗봇 안 지도 탭에서는 '챗봇으로 가기' 버튼이 필요 없으므로 복사본에서만 지운다(지도 작업 원본은 그대로)
 _mi = PUB / 'map' / 'index.html'
 if _mi.exists():
@@ -104,8 +124,8 @@ if _mi.exists():
     _m2 = _m2.replace('</head>', _hide + '</head>', 1)
     _mi.write_text(_m2, encoding='utf-8')
     print('지도 복사본의 챗봇 버튼 제거:', _m2 != _m)
-if (MAPCF / 'lib').exists():
-    shutil.copytree(MAPCF / 'lib', PUB / 'map' / 'lib')
+if (MAPSRC / 'lib').exists():
+    shutil.copytree(MAPSRC / 'lib', PUB / 'map' / 'lib')
 (PUB / '_headers').write_text("""/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

@@ -113,6 +113,8 @@ export async function onRequest(ctx) {
 
   // ---- 회원 ----
   if (p === '/auth/me') return json({ user, require_login: requireLogin });
+  if (p.startsWith('/auth/') && m === 'POST' && !env.SESSION_SECRET)     // 로그인 서명 키가 없으면 500 대신 알아볼 수 있는 안내
+    return json({ error: '서버에 로그인 키(SESSION_SECRET)가 설정되지 않았어요. cloudflare/.dev.vars.example 을 참고해 주세요.' }, 503);
   if (p === '/auth/register' && m === 'POST') {
     const u = String(body.username || '').trim(), pw = String(body.password || '');
     if (!USERNAME_RE.test(u)) return json({ error: '아이디는 3~20자의 한글·영문·숫자(_ . - 포함)로 정해 주세요.' }, 400);

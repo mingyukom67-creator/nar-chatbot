@@ -1,0 +1,533 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가게 리뷰 지도</title>
+<style>
+  :root { --bg:#fff; --fg:#1f2328; --muted:#6b7280; --line:#e5e7eb; --accent:#2563eb; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color:var(--fg); background:var(--bg); }
+  #app { display:flex; height:100%; }
+  #panel { width:320px; min-width:320px; border-right:1px solid var(--line); display:flex; flex-direction:column; overflow:hidden; }
+  #panel header { padding:14px 16px 8px; border-bottom:1px solid var(--line); }
+  #panel h1 { font-size:17px; margin:0 0 4px; }
+  #stats { font-size:12px; color:var(--muted); }
+  .sec { padding:10px 16px; border-bottom:1px solid var(--line); font-size:13px; }
+  .sec label { display:block; margin:6px 0 2px; color:var(--muted); font-size:12px; }
+  .sec input[type=text] { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:6px; font-size:13px; }
+  .sec input[type=range] { width:100%; }
+  .row { display:flex; justify-content:space-between; align-items:center; }
+  #results { flex:1; overflow-y:auto; font-size:13px; }
+  #results .item { padding:8px 16px; border-bottom:1px solid #f3f4f6; cursor:pointer; }
+  #results .item:hover { background:#f5f8ff; }
+  #results .item .sub { color:var(--muted); font-size:11px; margin-top:2px; }
+  #legend .sw { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:6px; vertical-align:-1px; border:1px solid rgba(0,0,0,.25); }
+  #legend div { margin:3px 0; font-size:12px; }
+  #map { flex:1; position:relative; }
+  #msg { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:#f8fafc; z-index:5; padding:24px; text-align:center; line-height:1.6; font-size:14px; }
+  .iw { padding:10px 12px; width:280px; font-size:12px; line-height:1.5; }
+  .iw h3 { margin:0 0 4px; font-size:14px; }
+  .iw .addr { color:var(--muted); }
+  .iw table { border-collapse:collapse; width:100%; margin-top:4px; }
+  .iw td { padding:1px 0; }
+  .iw td:last-child { text-align:right; font-weight:600; }
+  .bar { height:7px; background:#eef2f7; border-radius:4px; overflow:hidden; }
+  .bar > span { display:block; height:100%; background:var(--accent); }
+  .chatbot-btn { flex:none; white-space:nowrap; font-size:13px; font-weight:700; padding:6px 10px; border-radius:16px;
+                 background:#ea580c; color:#fff; text-decoration:none; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+  .chatbot-btn:hover { background:#c2410c; }
+  .muted { color:var(--muted); font-size:11px; font-weight:400; }
+  .filters { border-bottom:1px solid var(--line); }
+  .filters > summary { padding:8px 16px; font-size:13px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px; list-style:none; }
+  .filters > summary::before { content:"▸"; font-size:11px; color:var(--muted); }
+  .filters[open] > summary::before { content:"▾"; }
+  .filters .fbody { max-height:52vh; overflow-y:auto; }
+  .reset { margin-left:auto; font-size:11px; padding:3px 8px; border:1px solid var(--line); border-radius:12px; background:#fff; cursor:pointer; color:var(--fg); }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .sec select { width:100%; font-size:12px; padding:5px 4px; border:1px solid var(--line); border-radius:6px; background:#fff; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; }
+  .chips button { font-size:12px; padding:4px 9px; border:1px solid var(--line); border-radius:14px; background:#fff; cursor:pointer; color:var(--fg); }
+  .chips.small button { font-size:11px; padding:3px 7px; }
+  .chips button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  #tAvoid button.on { background:#dc2626; border-color:#dc2626; }
+  .chk { display:flex !important; align-items:center; gap:6px; color:var(--fg) !important; font-size:12px !important; margin-top:6px !important; }
+  .views { display:flex; gap:4px; }
+  .views button { flex:1; font-size:12px; padding:6px 2px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; color:var(--fg); }
+  .views button.on { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+  .views button span { font-weight:400; opacity:.85; font-size:11px; }
+  .badge { display:inline-block; font-size:10px; font-weight:600; padding:1px 5px; border-radius:4px; background:#fef3c7; color:#92400e; margin-left:4px; vertical-align:1px; }
+  .iw table.kv td:first-child { color:var(--muted); white-space:nowrap; padding-right:8px; vertical-align:top; }
+  .iw table.kv td:last-child { text-align:left; }
+  .iw { max-height:420px; overflow-y:auto; }
+  .recent { margin-top:8px; padding-top:6px; border-top:1px dashed var(--line); }
+  .asp { display:grid; grid-template-columns:74px 1fr 30px; white-space:nowrap; gap:6px; align-items:center; margin:2px 0; }
+  @media (max-width: 700px) {
+    #app { flex-direction:column; }
+    #panel { width:100%; min-width:0; height:45%; border-right:none; border-bottom:1px solid var(--line); overflow-y:auto; }
+    #panel > * { flex-shrink:0; }
+    #results { flex:none; overflow:visible; }
+    .filters .fbody { max-height:none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="panel">
+    <header>
+      <div class="row" style="gap:8px">
+        <h1>가게 리뷰 지도</h1>
+        <a id="chatbotLink" class="chatbot-btn" href="#" target="_blank" rel="noopener" style="display:none">🍕 나르챗봇</a>
+      </div>
+      <div id="stats">불러오는 중…</div>
+    </header>
+    <div class="sec" style="padding:8px 16px">
+      <div id="views" class="views" role="tablist">
+        <button type="button" data-view="all" class="on">전체 <span></span></button>
+        <button type="button" data-view="naver">네이버 등록 매장 <span></span></button>
+        <button type="button" data-view="delivery">🛵 배달전문점 <span></span></button>
+      </div>
+      <div style="color:var(--muted);font-size:11px;margin-top:4px">배달전문점 = 네이버 지도에서 찾을 수 없는 가게 (지도에는 속이 빈 동그라미)</div>
+    </div>
+    <details id="filters" class="filters" open>
+      <summary>조건으로 찾기 <span id="activeN" class="muted"></span>
+        <button type="button" id="resetBtn" class="reset">조건 초기화</button></summary>
+      <div class="fbody">
+        <div class="sec">
+          <label for="q">메뉴·가게 이름 검색</label>
+          <input id="q" type="text" placeholder="예: 페퍼로니, 고구마피자, 피자스쿨" autocomplete="off">
+          <div class="grid2">
+            <div><label for="sggSel">지역</label>
+              <select id="sggSel"><option value="">전체 시·구</option></select></div>
+            <div><label for="dongSel">동·읍·면</label>
+              <select id="dongSel" disabled><option value="">전체</option></select></div>
+          </div>
+          <label>음식 분류</label>
+          <div id="foodSel" class="chips">
+            <button type="button" data-food="" class="on">전체</button><button type="button" data-food="피자">피자</button><button type="button" data-food="치킨">치킨</button><button type="button" data-food="양식">양식</button><button type="button" data-food="기타">기타</button>
+          </div>
+          <label class="chk"><input id="pizzaOnly" type="checkbox"> 피자 매장만 <span id="pizzaN" class="muted"></span></label>
+          <label class="chk"><input id="noEvent" type="checkbox"> 리뷰 이벤트 참여 리뷰가 많은 가게 빼기 <span class="muted">(10% 이상)</span></label>
+        </div>
+        <div class="sec" id="toppingBox">
+          <label>원하는 토핑</label><div id="tWant" class="chips small"></div>
+          <label>빼고 싶은 토핑</label><div id="tAvoid" class="chips small"></div>
+          <label>피자 종류</label><div id="tStyle" class="chips small"></div>
+          <div class="muted" style="font-size:11px;margin-top:4px">피자 사진 판정 기준. 토핑 조건을 고르면 피자 사진이 3장 이상인 가게만, 사진 속 비율 순으로 보여요.</div>
+        </div>
+        <div class="sec">
+          <div class="row"><label for="minRev">최소 리뷰 수</label><span id="minRevV">0</span></div>
+          <input id="minRev" type="range" min="0" max="12" step="1" value="0">
+          <div id="scoreBox">
+            <div class="row"><label for="minScore">최소 종합점수</label><span id="minScoreV">0점</span></div>
+            <input id="minScore" type="range" min="0" max="95" step="5" value="0">
+          </div>
+          <div class="row" style="margin-top:6px"><label for="sortBy">정렬</label>
+            <select id="sortBy">
+              <option value="score">종합점수 높은 순</option>
+              <option value="맛">맛 점수 높은 순</option>
+              <option value="서비스">서비스 점수 높은 순</option>
+              <option value="가격">가격 점수 높은 순</option>
+              <option value="분위기·시설">분위기·시설 점수 높은 순</option>
+              <option value="재방문">재방문 점수 높은 순</option>
+              <option value="추천">추천 점수 높은 순</option>
+              <option value="reviews">리뷰 많은 순</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </details>
+    <div class="sec" id="legend"></div>
+    <div id="results"></div>
+  </aside>
+  <div id="map"><div id="msg"></div></div>
+</div>
+
+<script>
+  // cache-bust data files so a rebuilt stores.js is always picked up
+  var _v = Date.now();
+  document.write('<script src="config.js?v=' + _v + '" charset="utf-8"><\/script><script src="stores.js?v=' + _v + '" charset="utf-8"><\/script>' +
+                 '<script src="lib/grid_cluster.js?v=' + _v + '" charset="utf-8"><\/script>');
+</script>
+<script>
+(function () {
+  "use strict";
+  var COLS = window.STORES_COLS || [], RAW = window.STORES || [];
+  var C = {}; COLS.forEach(function (c, i) { C[c] = i; });
+  var ASPECTS = ["맛", "서비스", "가격", "분위기·시설", "재방문", "추천"];
+  var REV_STEPS = [0, 5, 10, 20, 30, 50, 100, 200, 300, 500, 1000, 2000, 5000];
+  var COLORS = ["#d73027", "#fc8d59", "#fee08b", "#91cf60", "#1a9850"];
+
+  var META = window.SCORE_META || { min_text_for_color: 5, min_rev_for_breaks: 10 };
+  var hasTotal = C.color_score != null && RAW.some(function (r) { return r[C.color_score] != null; });
+  var colorField = hasTotal ? "color_score" : "avg_rating5";
+  // color breaks: fixed for ratings (most are 4.8+); for scores use step3's quintiles (window.SCORE_BREAKS)
+  var breaks = [4.5, 4.7, 4.85, 4.95];
+  if (hasTotal) {
+    if (window.SCORE_BREAKS && window.SCORE_BREAKS.length === 4) breaks = window.SCORE_BREAKS;
+    else {
+      var v = RAW.map(function (r) { return r[C.color_score]; }).filter(function (x) { return x != null; }).sort(function (a, b) { return a - b; });
+      breaks = [0.2, 0.4, 0.6, 0.8].map(function (q) { return v[Math.floor(q * (v.length - 1))]; });
+    }
+  }
+  function scoreOf(r) { return hasTotal ? r[C.color_score] : r[C.avg_rating5]; }
+  if (!hasTotal) {
+    document.getElementById("scoreBox").style.display = "none";
+    document.getElementById("sortBy").innerHTML = "<option value='reviews'>리뷰 많은 순</option><option value='score'>별점 높은 순</option><option value='score_asc'>별점 낮은 순</option>";
+  }
+  function bucket(val) {
+    if (val == null) return -1;
+    for (var i = 0; i < breaks.length; i++) if (val < breaks[i]) return i;
+    return breaks.length;
+  }
+  function fmt(x, d) { return x == null ? "-" : Number(x).toFixed(d); }
+  function pct(x) { return x == null ? "-" : (x * 100).toFixed(1) + "%"; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  // legend
+  (function () {
+    var title = hasTotal ? "색상: 종합점수 (0~100, 5분위)" : "색상: 평균 별점 (5점 만점)";
+    var labels = [], qn = ["하위 20%", "20~40%", "40~60%", "60~80%", "상위 20%"];
+    for (var i = 0; i <= breaks.length; i++) {
+      var lo = i === 0 ? null : breaks[i - 1], hi = i === breaks.length ? null : breaks[i];
+      var d = hasTotal ? 1 : 2;
+      labels.push((lo == null ? "< " + fmt(hi, d) : hi == null ? "≥ " + fmt(lo, d) : fmt(lo, d) + " ~ " + fmt(hi, d)) +
+        (hasTotal ? " <span style='color:#6b7280'>(" + qn[i] + ")</span>" : ""));
+    }
+    var h = "<b style='font-size:12px'>" + title + "</b>";
+    for (var j = COLORS.length - 1; j >= 0; j--) h += "<div><span class='sw' style='background:" + COLORS[j] + "'></span>" + labels[j] + "</div>";
+    h += "<div><span class='sw' style='background:#9ca3af'></span>값 없음</div>";
+    if (hasTotal) h += "<div style='color:#6b7280;margin-top:4px;line-height:1.4'>본문 있는 리뷰가 " + META.min_text_for_color +
+      "개 이상이면 본문 리뷰 평균, 아니면 전체 평균으로 색칠. 구간은 리뷰 " + META.min_rev_for_breaks + "개 이상 가게 기준 5분위.</div>";
+    document.getElementById("legend").innerHTML = h;
+  })();
+
+  var statsEl = document.getElementById("stats"), msgEl = document.getElementById("msg");
+  function showMsg(html) { msgEl.innerHTML = "<div>" + html + "</div>"; msgEl.style.display = "flex"; }
+  statsEl.textContent = "가게 " + RAW.length.toLocaleString() + "곳 (좌표 있음)";
+  if (!RAW.length) showMsg("지도에 표시할 가게가 없습니다.<br>step2_geocode.py 와 step3_build_map_data.py 를 먼저 실행하세요.");
+
+  var params = new URLSearchParams(location.search);
+  (function () {   // '🍕 나르챗봇' button: config.json chatbot_url -> config.js window.CHATBOT_URL
+    var u = (window.CHATBOT_URL || "").trim(), a = document.getElementById("chatbotLink");
+    if (u && /^https?:\/\//.test(u)) { a.href = u; a.style.display = "inline-block"; }
+  })();
+  var key = (window.NAVER_CLIENT_ID || "").trim();
+  var keyParam = params.get("keyparam") || window.NAVER_KEY_PARAM || "ncpKeyId";
+  if (!key) { showMsg("네이버 지도 Client ID가 없습니다.<br>config.json 의 <b>naver_client_id</b> 를 채운 뒤 step3_build_map_data.py 를 다시 실행하세요.<br>(검색/필터 목록은 키 없이도 동작합니다)"); }
+
+  var map = null, clusterer = null, infowindow = null, markers = [], icons = {};
+  var filtered = RAW.map(function (_, i) { return i; });
+
+  function isDelivery(r) {   // 배달전문점 = not found on Naver Map (shared table delivery_only / naver_listed = 0)
+    var f = C.info != null ? r[C.info] : null;
+    return !!(f && (f.delivery_only || f.naver_listed === 0));
+  }
+  function markerIcon(b, deliv) {   // filled circle; 배달전문점 = hollow ring in the same colour
+    var k = b + (deliv ? "d" : "");
+    if (icons[k]) return icons[k];
+    var color = b < 0 ? "#9ca3af" : COLORS[b];
+    icons[k] = { content: deliv
+        ? "<div style='width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid " + color + ";box-shadow:0 0 0 1px #333;cursor:pointer'></div>"
+        : "<div style='width:14px;height:14px;border-radius:50%;background:" + color + ";border:1.2px solid #333;cursor:pointer'></div>",
+      anchor: new naver.maps.Point(8, 8) };
+    return icons[k];
+  }
+
+  function aspHtml(vals, title) {
+    var h = "", asp = ASPECTS.filter(function (_, k) { return vals[k] != null; });
+    if (!asp.length) return h;
+    var mx = Math.max.apply(null, asp.map(function (a) { return vals[ASPECTS.indexOf(a)]; })) <= 1 ? 1 : 100;
+    h += "<div style='margin-top:6px;font-weight:600'>" + title + " <span style='font-weight:400;color:#6b7280'>(해당 항목을 언급한 리뷰 평균)</span></div>";
+    asp.forEach(function (a) {
+      var x = vals[ASPECTS.indexOf(a)], w = Math.max(0, Math.min(100, x / mx * 100));
+      h += "<div class='asp'><span>" + a + "</span><div class='bar'><span style='width:" + w + "%'></span></div><span>" + fmt(x, mx === 100 ? 0 : 2) + "</span></div>";
+    });
+    return h;
+  }
+  function recentHtml(rc) {
+    var by = Object.keys(rc.by || {}).map(function (k) { return esc(k) + " " + rc.by[k]; }).join(" · ");
+    var h = "<div class='recent'><div style='font-weight:700'>최근 수집 리뷰(2026-11) <span style='font-weight:400;color:#6b7280'>· 위 종합점수에 포함된 내역</span></div><div class='addr'>" + by + "</div><table>";
+    h += "<tr><td>리뷰 수</td><td>" + rc.n + "</td></tr><tr><td>평균 별점</td><td>★ " + fmt(rc.star, 2) + "</td></tr>";
+    h += "<tr><td>리뷰이벤트 주문 비율</td><td>" + pct(rc.ev) + "</td></tr>";
+    h += "<tr><td>종합점수 (본문 리뷰 " + rc.n_text + "개 평균)</td><td>" + fmt(rc.total_text, 1) + "</td></tr>";
+    h += "<tr><td>종합점수 (전체 평균)</td><td>" + fmt(rc.total, 1) + "</td></tr></table>";
+    return h + aspHtml(rc.asp || [], "항목별 점수") + "</div>";
+  }
+
+  function badges(r) {
+    var f = C.info != null ? r[C.info] : null, h = "";
+    if (C.is_new != null && r[C.is_new] === 1) h += "<span class='badge'>신규 수집</span>";
+    if (isDelivery(r)) h += "<span class='badge' style='background:#fee2e2;color:#991b1b'>🛵 배달전문점 (네이버 지도 미등록)</span>";
+    else if (f && f.naver_confirmed) h += "<span class='badge' style='background:#dcfce7;color:#166534'>네이버 확인</span>";
+    return h;
+  }
+  function infoHtml(r) {
+    var isNew = C.is_new != null && r[C.is_new] === 1;
+    var h = "<div class='iw'><h3>" + esc(r[C.name]) + badges(r) + "</h3>";
+    if (isNew) h += "<div class='addr'>2026-11 천안·아산 피자 수집분 (배민·요기요·네이버 리뷰)</div>";
+    h += "<div class='addr'>" + esc(r[C.address]) + "</div>";
+    h += "<div class='addr'>플랫폼: " + esc(r[C.platforms]) + "</div><table>";
+    h += "<tr><td>리뷰 수</td><td>" + Number(r[C.n_reviews]).toLocaleString() + "</td></tr>";
+    h += "<tr><td>평균 별점</td><td>★ " + fmt(r[C.avg_rating5], 2) + "</td></tr>";
+    h += "<tr><td>이벤트 참여 리뷰 비율</td><td>" + pct(r[C.event_label_share]) + "</td></tr>";
+    h += "<tr><td>이벤트 리뷰 예측 확률(평균)</td><td>" + pct(r[C.mean_p_event]) + "</td></tr>";
+    if (r[C.total_score] != null) {
+      var nt = r[C.n_text] || 0;
+      h += "<tr><td>종합점수 (본문 리뷰 " + nt.toLocaleString() + "개 평균)</td><td>" + (r[C.total_text] != null ? fmt(r[C.total_text], 1) : "-") + "</td></tr>";
+      h += "<tr><td>종합점수 (전체 리뷰 평균)</td><td>" + fmt(r[C.total_score], 1) + "</td></tr>";
+    }
+    h += "</table>";
+    h += aspHtml(ASPECTS.map(function (a) { return C[a] != null ? r[C[a]] : null; }), "항목별 점수");
+    if (C.recent != null && r[C.recent]) h += recentHtml(r[C.recent]);
+    h += toppingHtml(r);
+    var inf = C.info != null ? r[C.info] : null;
+    if (inf) h += extraHtml(inf);
+    var links = [];
+    if (inf && inf.naver_url) links.push("<a href='" + esc(inf.naver_url) + "' target='_blank' rel='noopener'>네이버 플레이스</a>");
+    if (C.kakao_url != null && r[C.kakao_url]) links.push("<a href='" + esc(r[C.kakao_url]) + "' target='_blank' rel='noopener'>카카오맵</a>");
+    if (links.length) h += "<div style='margin-top:6px'>" + links.join(" · ") + "</div>";
+    return h + "<div style='text-align:right;margin-top:4px'><a href='#' class='iw-close' style='color:#6b7280'>닫기</a></div></div>";
+  }
+  function extraHtml(f) {   // Naver 88-shop package etc.
+    var rows = [];
+    if (f.naver_category) rows.push(["업종", esc(f.naver_category)]);
+    if (f.phone) rows.push(["전화", esc(f.phone)]);
+    if (f.naver_rating != null || f.naver_visitor_reviews != null)
+      rows.push(["네이버", (f.naver_rating != null ? "★ " + fmt(f.naver_rating, 2) + " · " : "") + "방문자 리뷰 " + (f.naver_visitor_reviews || 0).toLocaleString() +
+                 (f.naver_blog_reviews ? " · 블로그 " + f.naver_blog_reviews.toLocaleString() : "")]);
+    if (f.naver_keywords) rows.push(["많이 꼽은 점", esc(f.naver_keywords)]);
+    if (f.menu_top) rows.push(["메뉴" + (f.menu_count ? " (" + f.menu_count + "개)" : ""), esc(f.menu_top)]);
+    if (f.naver_pizza_photos) rows.push(["피자 사진", f.naver_pizza_photos + "장 수집 (학습용, 화면 표시 안 함)"]);
+    if (f.hours) rows.push(["영업시간", "<span style='font-weight:400'>" + esc(String(f.hours).split("; ").slice(0, 2).join(" · ")) + (String(f.hours).split("; ").length > 2 ? " …" : "") + "</span>"]);
+    if (f.naver_listed != null)
+      rows.push(["네이버 지도", f.naver_listed ? "등록 확인" + (f.coord_source === "naver" ? " · 위치는 네이버 기준" : "") +
+                 (f.naver_move_m > 50 ? " (기존 위치에서 " + f.naver_move_m + "m 이동)" : "") : "<span style='font-weight:400;color:#6b7280'>검색에서 못 찾음</span>"]);
+    if (f.aliases) rows.push(["다른 표기", "<span style='font-weight:400'>" + esc(f.aliases) + "</span>"]);
+    if (!rows.length) return "";
+    var h = "<div class='recent'><div style='font-weight:700'>가게 정보</div><table class='kv'>";
+    rows.forEach(function (x) { h += "<tr><td>" + x[0] + "</td><td>" + x[1] + "</td></tr>"; });
+    return h + "</table></div>";
+  }
+
+  function openStore(i, pan) {
+    if (!map) return;
+    var r = RAW[i], pos = new naver.maps.LatLng(r[C.lat], r[C.lng]);
+    if (pan) { if (map.getZoom() < 16) map.setZoom(16); map.panTo(pos); }
+    infowindow.setContent(infoHtml(r));
+    if (!markers[i].getMap()) markers[i].setMap(map);   // a marker inside a cluster bubble
+    infowindow.open(map, markers[i]);
+  }
+
+  // filters + list
+  var qEl = document.getElementById("q"), minEl = document.getElementById("minRev");
+  var resEl = document.getElementById("results");
+  var scEl = document.getElementById("minScore"), sortEl = document.getElementById("sortBy");
+  var pzEl = document.getElementById("pizzaOnly"), view = "all";
+  var viewBtns = [].slice.call(document.querySelectorAll("#views button"));
+  function inView(r) { return view === "all" || (view === "delivery") === isDelivery(r); }
+  function updateViewCounts() {   // counts per view under the current pizza filter
+    var c = { all: 0, naver: 0, delivery: 0 };
+    RAW.forEach(function (r) {
+      if (pzEl.checked && !(C.pizza != null && r[C.pizza] === 1)) return;
+      c.all++; c[isDelivery(r) ? "delivery" : "naver"]++;
+    });
+    viewBtns.forEach(function (b) { b.querySelector("span").textContent = "(" + c[b.getAttribute("data-view")] + ")"; });
+  }
+  viewBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      view = b.getAttribute("data-view");
+      viewBtns.forEach(function (x) { x.classList.toggle("on", x === b); });
+      applyFilters();
+    });
+  });
+  var nPizza = C.pizza == null ? 0 : RAW.filter(function (r) { return r[C.pizza] === 1; }).length;
+  document.getElementById("pizzaN").textContent = "(" + nPizza.toLocaleString() + "곳)";
+  if (window.MAP_VIEW && window.MAP_VIEW.level < 13) { document.querySelector("#panel h1").textContent = "천안·아산 가게 리뷰 지도"; document.title = "천안·아산 가게 리뷰 지도"; }
+  // ---- 조건으로 찾기: region / food / event / toppings ----
+  var col = function (r, k) { return C[k] != null ? r[C[k]] : null; };
+  var sggEl = document.getElementById("sggSel"), dongEl = document.getElementById("dongSel"), evChk = document.getElementById("noEvent");
+  var food = "", EVENT_CUT = 0.10, MIN_PIZZA_PHOTOS = 3;
+  var TOPPINGS = [["pepperoni", "페퍼로니"], ["olive", "올리브"], ["mushroom", "버섯"], ["pepper", "피망"], ["onion", "양파"], ["ham", "햄"], ["corn", "옥수수"]];
+  var STYLES = [["불고기", "불고기"], ["쉬림프", "쉬림프"], ["포테이토", "포테이토"], ["고구마", "고구마"], ["베이컨", "베이컨"], ["하와이안", "하와이안"]];
+  var LABEL = {}; TOPPINGS.concat(STYLES).forEach(function (t) { LABEL[t[0]] = t[1]; });
+  var want = {}, avoid = {}, style = {};
+  function chips(el, list, sel) {
+    el.innerHTML = list.map(function (t) { return "<button type='button' data-k='" + esc(t[0]) + "'>" + esc(t[1]) + "</button>"; }).join("");
+    el.addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-k]"); if (!b) return;
+      var k = b.getAttribute("data-k"); if (sel[k]) delete sel[k]; else sel[k] = 1;
+      b.classList.toggle("on", !!sel[k]); applyFilters();
+    });
+  }
+  chips(document.getElementById("tWant"), TOPPINGS, want); chips(document.getElementById("tAvoid"), TOPPINGS, avoid);
+  chips(document.getElementById("tStyle"), STYLES, style);
+  (function () {   // region selects (counts over all stores)
+    var sg = {}; RAW.forEach(function (r) { var s = col(r, "sigungu"); if (s) sg[s] = (sg[s] || 0) + 1; });
+    Object.keys(sg).sort().forEach(function (s) { sggEl.insertAdjacentHTML("beforeend", "<option value='" + esc(s) + "'>" + esc(s) + " (" + sg[s] + ")</option>"); });
+  })();
+  function fillDong() {
+    var s = sggEl.value, d = {};
+    dongEl.innerHTML = "<option value=''>전체</option>"; dongEl.disabled = !s;
+    if (!s) return;
+    RAW.forEach(function (r) { if (col(r, "sigungu") === s && col(r, "dong")) d[col(r, "dong")] = (d[col(r, "dong")] || 0) + 1; });
+    Object.keys(d).sort().forEach(function (x) { dongEl.insertAdjacentHTML("beforeend", "<option value='" + esc(x) + "'>" + esc(x) + " (" + d[x] + ")</option>"); });
+  }
+  sggEl.addEventListener("change", function () { fillDong(); applyFilters(); });
+  dongEl.addEventListener("change", applyFilters); evChk.addEventListener("change", applyFilters);
+  var foodBtns = [].slice.call(document.querySelectorAll("#foodSel button"));
+  foodBtns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      food = b.getAttribute("data-food"); foodBtns.forEach(function (x) { x.classList.toggle("on", x === b); }); applyFilters();
+    });
+  });
+  function share(r, k) {   // topping photo share n_present / (n_pizza + 3)
+    var t = col(r, "top"), n = col(r, "top_n") || 0, v = t && t[k] ? t[k][0] : 0;
+    return v / (n + 3);
+  }
+  function toppingFit(r) {   // null = excluded; else rank value (higher first)
+    var w = Object.keys(want).concat(Object.keys(style)), a = Object.keys(avoid);
+    if (!w.length && !a.length) return 0;
+    if (!((col(r, "top_n") || 0) >= MIN_PIZZA_PHOTOS)) return null;
+    var t = col(r, "top") || {};
+    for (var i = 0; i < w.length; i++) if (!(t[w[i]] && t[w[i]][0] > 0)) return null;
+    var fit = 0;
+    w.forEach(function (k) { fit += share(r, k); }); if (w.length) fit /= w.length;
+    var bad = 0; a.forEach(function (k) { bad += share(r, k); }); if (a.length) bad /= a.length;
+    return fit - bad;   // want/style: high first; avoid-only: low avoided share first
+  }
+  function toppingHtml(r) {
+    var t = col(r, "top"), n = col(r, "top_n");
+    if (!t || !n) return "";
+    var ks = Object.keys(t).filter(function (k) { return t[k][0] > 0; }).sort(function (a, b) { return t[b][0] - t[a][0]; });
+    if (!ks.length) return "";
+    return "<div class='recent'><div style='font-weight:700'>피자 사진 속 토핑 <span class='muted'>(피자 사진 " + n + "장 기준)</span></div><div>" +
+      ks.map(function (k) { return esc(LABEL[k] || k) + " 사진 " + t[k][0] + "/" + n; }).join(" · ") + "</div></div>";
+  }
+  function activeCount() {
+    return (qEl.value.trim() ? 1 : 0) + (sggEl.value ? 1 : 0) + (dongEl.value ? 1 : 0) + (food ? 1 : 0) + (pzEl.checked ? 1 : 0) +
+      (evChk.checked ? 1 : 0) + Object.keys(want).length + Object.keys(avoid).length + Object.keys(style).length +
+      (+minEl.value ? 1 : 0) + (+scEl.value ? 1 : 0) + (sortEl.value !== "score" ? 1 : 0);
+  }
+  document.getElementById("resetBtn").addEventListener("click", function (e) {
+    e.preventDefault(); e.stopPropagation();
+    qEl.value = ""; sggEl.value = ""; fillDong(); food = ""; foodBtns.forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-food") === ""); });
+    pzEl.checked = false; evChk.checked = false; minEl.value = 0; scEl.value = 0; sortEl.value = "score";
+    [want, avoid, style].forEach(function (o) { Object.keys(o).forEach(function (k) { delete o[k]; }); });
+    [].forEach.call(document.querySelectorAll("#toppingBox button.on"), function (b) { b.classList.remove("on"); });
+    applyFilters();
+  });
+  if (window.innerWidth < 700) document.getElementById("filters").open = false;   // phone: filters folded
+  function sortVal(r, sortBy) { return sortBy === "score" ? scoreOf(r) : sortBy === "reviews" ? r[C.n_reviews] : col(r, sortBy); }
+  var SORT_LABEL = { score: "종합점수 높은 순", reviews: "리뷰 많은 순" };
+  ASPECTS.forEach(function (a) { SORT_LABEL[a] = a + " 점수 높은 순"; });
+
+  function applyFilters() {
+    var q = qEl.value.trim().toLowerCase(), minRev = REV_STEPS[+minEl.value];
+    var minSc = hasTotal ? +scEl.value : 0, sortBy = sortEl.value;
+    var sgg = sggEl.value, dong = dongEl.value, topOn = Object.keys(want).length + Object.keys(avoid).length + Object.keys(style).length > 0;
+    document.getElementById("minRevV").textContent = minRev.toLocaleString() + "개 이상";
+    document.getElementById("minScoreV").textContent = minSc + "점 이상";
+    document.getElementById("toppingBox").style.display = (food === "" || food === "피자") ? "" : "none";
+    if (!(food === "" || food === "피자")) topOn = false;
+    var ac = activeCount(); document.getElementById("activeN").textContent = ac ? "(" + ac + "개 적용)" : "";
+    updateViewCounts();
+    filtered = []; var fit = {};
+    for (var i = 0; i < RAW.length; i++) {
+      var r = RAW[i];
+      if (r[C.n_reviews] < minRev) continue;
+      if (minSc > 0 && !(scoreOf(r) >= minSc)) continue;
+      if (q && String(r[C.name]).toLowerCase().indexOf(q) < 0 && String(col(r, "menus") || "").toLowerCase().indexOf(q) < 0 &&
+          String((r[C.info] || {}).aliases || "").toLowerCase().indexOf(q) < 0) continue;
+      if (pzEl.checked && !(C.pizza != null && r[C.pizza] === 1)) continue;
+      if (sgg && col(r, "sigungu") !== sgg) continue;
+      if (dong && col(r, "dong") !== dong) continue;
+      if (food && col(r, "food") !== food) continue;
+      if (evChk.checked && (r[C.event_label_share] || 0) >= EVENT_CUT) continue;
+      if (topOn) { var f = toppingFit(r); if (f === null) continue; fit[i] = f; }
+      if (!inView(r)) continue;
+      filtered.push(i);
+    }
+    statsEl.textContent = "표시 중 " + filtered.length.toLocaleString() + " / 전체 " + RAW.length.toLocaleString() + "곳";
+    var cmp = function (a, b) {
+      if (topOn && fit[a] !== fit[b]) return fit[b] - fit[a];
+      var x = sortVal(RAW[a], sortBy), y = sortVal(RAW[b], sortBy);
+      if (x == null && y == null) return RAW[b][C.n_reviews] - RAW[a][C.n_reviews];
+      if (x == null) return 1; if (y == null) return -1;   // stores lacking the score go last
+      return (y - x) || (RAW[b][C.n_reviews] - RAW[a][C.n_reviews]);
+    };
+    var h = "", top = filtered.slice().sort(cmp).slice(0, 100);
+    top.forEach(function (i) {
+      var r = RAW[i], b = bucket(scoreOf(r)), cl = b < 0 ? "#9ca3af" : COLORS[b];
+      var extra = sortBy !== "score" && sortBy !== "reviews" ? " · " + esc(sortBy) + " " + fmt(col(r, sortBy), 0) : "";
+      var tp = topOn ? " · 토핑 적합도 " + Math.round((fit[i] || 0) * 100) + "%" : "";
+      h += "<div class='item' data-i='" + i + "'><span class='sw' style='display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:" + cl + "'></span>" +
+        esc(r[C.name]) + badges(r) +
+        (C.recent != null && r[C.recent] ? "<span class='badge' style='background:#e0f2fe;color:#075985'>최근 리뷰</span>" : "") + "<div class='sub'>" + (hasTotal ? "<b>" + fmt(scoreOf(r), 1) + "점</b> · " : "") + "리뷰 " + Number(r[C.n_reviews]).toLocaleString() +
+        " · ★" + fmt(r[C.avg_rating5], 2) + extra + tp + " · " + esc(r[C.address]) + "</div></div>";
+    });
+    if (filtered.length > 100) h += "<div class='item sub' style='cursor:default'>" + (topOn ? "토핑 조건에 맞는 순" : SORT_LABEL[sortBy]) + " 상위 100곳만 목록에 표시" +
+      (sortBy !== "reviews" ? " (리뷰가 적은 가게는 점수가 극단적일 수 있으니 최소 리뷰 수 필터를 함께 쓰세요)" : "") + "</div>";
+    resEl.innerHTML = h || "<div class='item sub'>조건에 맞는 가게가 없습니다.</div>";
+    if (clusterer) clusterer.setMarkers(filtered.map(function (i) { return markers[i]; }));
+  }
+  var timer = null;
+  function debounced() { clearTimeout(timer); timer = setTimeout(applyFilters, 200); }
+  qEl.addEventListener("input", debounced); minEl.addEventListener("input", debounced);
+  scEl.addEventListener("input", debounced); sortEl.addEventListener("change", applyFilters); pzEl.addEventListener("change", applyFilters);
+  resEl.addEventListener("click", function (e) {
+    var it = e.target.closest(".item[data-i]"); if (it) openStore(+it.getAttribute("data-i"), true);
+  });
+
+  function initMap() {
+    var V = window.MAP_VIEW || { lat: 36.4, lng: 127.8, level: 13 };
+    // Kakao level L ~ Naver zoom 20 - L (level 8 -> zoom 12)
+    map = new naver.maps.Map("map", { center: new naver.maps.LatLng(V.lat, V.lng), zoom: V.zoom || (20 - V.level),
+      zoomControl: true, zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT } });
+    infowindow = new naver.maps.InfoWindow({ content: "", borderColor: "#d1d5db", borderWidth: 1, anchorSize: new naver.maps.Size(10, 10), zIndex: 100 });
+    clusterer = new GridClusterer({ map: map, gridSize: 60, maxZoom: 15 });
+    markers = RAW.map(function (r, i) {
+      var m = new naver.maps.Marker({ position: new naver.maps.LatLng(r[C.lat], r[C.lng]), icon: markerIcon(bucket(r[C[colorField]]), isDelivery(r)), title: r[C.name] });
+      naver.maps.Event.addListener(m, "click", function () { openStore(i, false); });
+      return m;
+    });
+    // '닫기' in the InfoWindow: Naver Maps stops clicks inside the InfoWindow from bubbling, so listen in the CAPTURE phase
+    // (document level, runs before Naver's handlers). Only .iw-close is handled; other popup links keep their default action.
+    document.addEventListener("click", function (e) {
+      var c = e.target && e.target.closest ? e.target.closest(".iw-close") : null;
+      if (c) { e.preventDefault(); e.stopPropagation(); infowindow.close(); }
+    }, true);
+    window.__MAP_DEBUG__ = { map: map, markers: markers, clusterer: clusterer, infowindow: infowindow, openStore: openStore };
+    applyFilters();
+  }
+
+  // NAVER Maps auth failure hook (wrong Client ID / unregistered Web service URL / Dynamic Map not enabled)
+  window.navermap_authFailure = function () {
+    window.__NAVER_AUTH_FAILED__ = keyParam;
+    if (!params.get("keyparam") && keyParam === "ncpKeyId") {   // retry once with the older parameter name
+      params.set("keyparam", "ncpClientId"); location.replace(location.pathname + "?" + params.toString()); return;
+    }
+    showMsg("네이버 지도 인증에 실패했습니다 (Open API 인증 실패).<br>네이버 클라우드 콘솔 → Maps → Application 에서<br>① Client ID 가 맞는지 (<b>" + esc(key) +
+      "</b>)<br>② <b>Dynamic Map</b> 이 선택되어 있는지<br>③ Web 서비스 URL 에 <b>" + esc(location.origin) + "</b> 가 등록되어 있는지 확인하세요." +
+      "<br><span style='color:#6b7280;font-size:12px'>(시도한 파라미터: " + esc(keyParam) + ")</span>");
+  };
+
+  applyFilters();
+  if ((key || params.get("stub")) && RAW.length) {
+    var s = document.createElement("script");
+    // ?stub=1 : offline test with lib/naver_stub.js (no network, no key)
+    s.src = params.get("stub") ? "lib/naver_stub.js" : "https://oapi.map.naver.com/openapi/v3/maps.js?" + encodeURIComponent(keyParam) + "=" + encodeURIComponent(key);
+    s.onload = function () {
+      if (!window.naver || !naver.maps) { showMsg("네이버 지도 스크립트를 불러오지 못했습니다."); return; }
+      if (window.__NAVER_AUTH_FAILED__) return;
+      initMap();
+    };
+    s.onerror = function () {
+      showMsg("네이버 지도 스크립트를 불러오지 못했습니다(네트워크).<br>인터넷 연결과 <b>oapi.map.naver.com</b> 접속을 확인하세요.");
+    };
+    document.head.appendChild(s);
+  }
+})();
+</script>
+</body>
+</html>

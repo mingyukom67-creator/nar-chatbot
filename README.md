@@ -17,7 +17,7 @@
 
 | 폴더 | 내용 |
 |---|---|
-| `cloudflare/` | 지금 서비스 중인 판. Pages Functions(`functions/api/[[path]].js`), 검색·규칙 해석기(`_lib/core.js`), AI 질문 해석기(`_lib/parser.js`), 로그인(`_lib/auth.js`), D1 표(`schema*.sql`), 빌드(`build_cf.py`), 해석기 평가(`eval/`) |
+| `cloudflare/` | 지금 서비스 중인 판. 지도 사본(`map_snapshot/`), Pages Functions(`functions/api/[[path]].js`), 검색·규칙 해석기(`_lib/core.js`), AI 질문 해석기(`_lib/parser.js`), 로그인(`_lib/auth.js`), D1 표(`schema*.sql`), 빌드(`build_cf.py`), 해석기 평가(`eval/`) |
 | `web/` | 챗봇 화면(`chat.html`), 개발자 화면(`dev.html`), PC판 지도(`map.html`)와 지도 데이터 |
 | `app.py`, `chatbot/` | PC에서 돌리는 Flask 판(포트 8000, EXAONE 3.5 2.4B를 transformers로 실행) |
 | `cheonan/` | 데이터 만들기 단계별 스크립트(가게 연결, 네이버 리뷰, 사진 토핑 판정, 리뷰 글 보정, 사진 분류기, 리뷰 글 '치즈 많이' 근거) |
@@ -31,20 +31,33 @@
 2. **검색**: 뺄 토핑이 피자 사진의 10% 이상 보이는 가게는 빼고, 원하는 토핑은 15% 이상인 가게만 남긴 뒤 `종합점수 + 60×원하는 토핑 비율 − 100×뺄 토핑 비율`로 정렬합니다. 치즈·토핑 양은 리뷰 글 언급 수로 판단합니다.
 3. **답변**: 검색 결과만 넘겨 AI가 3~5문장으로 답합니다. 결과에 없는 가게 이름·숫자가 나오면 버리고 정형 답변을 냅니다. AI 하루 무료 사용량(1만 뉴런, 매일 오전 9시 초기화)을 다 쓰면 정형 답변만 나갑니다.
 
-## 실행
+## 실행 (저장소만 받은 PC에서 확인함)
 
-**Cloudflare 판**
+**Cloudflare 판** — Node.js 18 이상, Python 3.10 이상 필요
 
 ```powershell
 cd cloudflare
-python build_cf.py              # data.js 와 public/ 을 만든다(지도 파일은 별도 지도 작업 폴더에서 복사)
-npx wrangler pages dev --port 8788
-npx wrangler pages deploy --project-name pishulaeng --branch main
+copy .dev.vars.example .dev.vars        # SESSION_SECRET 에 임의 문자열을 넣는다(없으면 회원가입·로그인만 안 됨)
+python build_cf.py                      # functions/_lib/data.js 와 public/ 을 만든다
+npx wrangler d1 execute pishulaeng --local --file schema.sql
+npx wrangler d1 execute pishulaeng --local --file schema_v2.sql
+npx wrangler d1 execute pishulaeng --local --file schema_v3.sql
+npx wrangler pages dev --port 8788      # http://localhost:8788
 ```
 
-로그인 서명 키는 `npx wrangler pages secret put SESSION_SECRET` 으로 넣고, 로컬에서는 `cloudflare/.dev.vars` 에 둡니다. 자세한 내용은 `cloudflare/사용안내.md`.
+- 질문 답변은 Workers AI 를 쓰므로 `npx wrangler login` 이 필요해요. 로그인하지 않거나 하루 무료 사용량을 다 쓰면 규칙 해석기와 정형 답변으로 동작해요.
+- 지도 탭은 저장소의 `cloudflare/map_snapshot`(지도 작업 사본)을 씁니다. 네이버 지도 그림까지 보려면 빌드 전에 `$env:NAVER_CLIENT_ID="…"` 를 넣으세요. 없으면 가게 목록·필터만 동작해요.
+- 배포: `npx wrangler pages deploy --project-name pishulaeng --branch main`, 로그인 키는 `npx wrangler pages secret put SESSION_SECRET`.
 
-**PC 판**: `챗봇_실행.cmd` 또는 `python app.py` → http://localhost:8000 . 패키지는 `package/requirements.txt`, 모델은 `tools/download_models.py`.
+**PC 판(Flask)** — Python 3.10 이상
+
+```powershell
+pip install -r package/requirements.txt   # 또는 package/설치.cmd (torch 까지 설치)
+python app.py --no-llm --no-vision        # 모델 없이 규칙 답변으로 실행 → http://localhost:8000
+python tools/download_models.py           # EXAONE 등 모델을 받으면 --no-llm 없이 실행
+```
+
+지도 키는 환경변수 `KAKAO_JS_KEY`, `NAVER_CLIENT_ID` 로 넣거나 `web/mapdata_20261201/config.example.js` 를 `config.js` 로 복사해 채웁니다.
 
 ## 올리지 않은 것
 
